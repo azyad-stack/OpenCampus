@@ -58,7 +58,7 @@ const INITIAL_COURSES = [
       },
       {
         id: 2,
-        question: 'Quel protocole permet le chat en temps réel dans EduLearn ?',
+        question: 'Quel protocole permet le chat en temps réel dans OpenCampus ?',
         options: ['SMTP', 'WebSocket STOMP', 'FTP', 'IMAP'],
         correctIndex: 1,
       },
@@ -76,7 +76,7 @@ const INITIAL_COURSES = [
 ];
 
 const INITIAL_USERS = [
-  { id: 1, nom: 'Admin EduLearn', email: 'admin@edulearn.ma', role: 'ADMIN' },
+  { id: 1, nom: 'Admin OpenCampus', email: 'admin@edulearn.ma', role: 'ADMIN' },
   { id: 2, nom: 'Pr. Formateur', email: 'formateur@edulearn.ma', role: 'FORMATEUR' },
   { id: 3, nom: 'Étudiant Test', email: 'apprenant@edulearn.ma', role: 'APPRENANT' },
 ];
@@ -91,7 +91,7 @@ const readStore = (key, fallback) => {
 const writeStore = (key, value) => localStorage.setItem(key, JSON.stringify(value));
 
 function createMockPdfBlob(courseTitle, studentName) {
-  const line = `EduLearn Certificat - ${studentName} - ${courseTitle}`.replace(/[()]/g, '');
+  const line = `OpenCampus Certificat - ${studentName} - ${courseTitle}`.replace(/[()]/g, '');
   const content = `BT /F1 16 Tf 40 240 Td (CERTIFICAT DE COMPLETION) Tj 0 -35 Td /F1 12 Tf (${line}) Tj ET`;
   const pdf = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 396] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n4 0 obj << /Length ${content.length} >> stream\n${content}\nendstream endobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF`;
   return new Blob([pdf], { type: 'application/pdf' });

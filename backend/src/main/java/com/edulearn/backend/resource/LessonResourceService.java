@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -74,12 +75,26 @@ class LessonResourceService {
     }
 
     Download download(Long courseId, Long chapterId, Long lessonId, UUID id) {
+        LessonResource resource = availableResource(courseId, chapterId, lessonId, id);
+        return new Download(resource.filename(), storage.download(lessonId, id, resource.sizeBytes()));
+    }
+
+    Playback playback(Long courseId, Long chapterId, Long lessonId, UUID id) {
+        LessonResource resource = availableResource(courseId, chapterId, lessonId, id);
+        MediaType type = LessonPlayback.typeOf(resource.filename());
+        if (type == null) {
+            throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Resource is available as a download");
+        }
+        return new Playback(type, storage.download(lessonId, id, resource.sizeBytes()));
+    }
+
+    private LessonResource availableResource(Long courseId, Long chapterId, Long lessonId, UUID id) {
         requireLesson(courseId, chapterId, lessonId);
         LessonResource resource = requireResource(lessonId, id);
         if (resource.status() != LessonResource.Status.READY) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Resource file is not available");
         }
-        return new Download(resource.filename(), storage.download(lessonId, id, resource.sizeBytes()));
+        return resource;
     }
 
     void delete(Long courseId, Long chapterId, Long lessonId, UUID id) {
@@ -142,5 +157,8 @@ class LessonResourceService {
     }
 
     record Download(String filename, byte[] bytes) {
+    }
+
+    record Playback(MediaType type, byte[] bytes) {
     }
 }

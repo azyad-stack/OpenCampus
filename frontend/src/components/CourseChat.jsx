@@ -9,7 +9,7 @@ export default function CourseChat({ courseId }) {
   const { user } = useAuth();
   const [messages, setMessages] = useState([
     {
-      auteur: 'Système EduLearn',
+      auteur: 'Système OpenCampus',
       contenu: 'Bienvenue dans le chat en temps réel du cours !',
       timestamp: new Date().toLocaleTimeString('fr-FR'),
     },

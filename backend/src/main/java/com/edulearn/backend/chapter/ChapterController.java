@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@PreAuthorize("@courseAccess.canRead(#courseId)")
 @RequestMapping("/api/courses/{courseId}/chapters")
 public class ChapterController {
 
@@ -37,6 +39,7 @@ public class ChapterController {
     }
 
     @PostMapping
+    @PreAuthorize("@courseAccess.canEdit(#courseId)")
     public ResponseEntity<ChapterResponse> create(@PathVariable("courseId") Long courseId,
                                                   @Valid @RequestBody ChapterRequest request) {
         ChapterResponse created = service.create(courseId, request);
@@ -45,6 +48,7 @@ public class ChapterController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@courseAccess.canEdit(#courseId)")
     public ChapterResponse update(@PathVariable("courseId") Long courseId,
                                  @PathVariable("id") Long id,
                                  @Valid @RequestBody ChapterRequest request) {
@@ -52,6 +56,7 @@ public class ChapterController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@courseAccess.canEdit(#courseId)")
     public ResponseEntity<Void> delete(@PathVariable("courseId") Long courseId,
                                        @PathVariable("id") Long id) {
         service.delete(courseId, id);

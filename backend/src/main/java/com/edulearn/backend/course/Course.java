@@ -25,15 +25,19 @@ public class Course {
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
+    @Column(name = "owner_id", updatable = false)
+    private Long ownerId;
+
     protected Course() {
         // JPA requires a no-argument constructor.
     }
 
-    public Course(String title, String description) {
+    public Course(String title, String description, Long ownerId) {
         this.title = title.strip();
         this.description = description.strip();
         this.status = CourseStatus.DRAFT;
         this.createdAt = OffsetDateTime.now(ZoneOffset.UTC);
+        this.ownerId = ownerId;
     }
 
     public void update(String title, String description, CourseStatus status) {
@@ -62,5 +66,9 @@ public class Course {
 
     public OffsetDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public Long getOwnerId() {
+        return ownerId;
     }
 }

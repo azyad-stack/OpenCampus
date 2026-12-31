@@ -8,8 +8,8 @@ import org.springframework.data.jpa.repository.Lock;
 
 interface QuizAttemptRepository extends JpaRepository<QuizAttempt, UUID> {
 
-    Optional<QuizAttempt> findByIdAndQuizId(UUID id, Long quizId);
+    Optional<QuizAttempt> findByIdAndQuizIdAndStudentId(UUID id, Long quizId, Long studentId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<QuizAttempt> findForCertificationByIdAndQuizId(UUID id, Long quizId);
+    Optional<QuizAttempt> findForCertificationByIdAndQuizIdAndStudentId(UUID id, Long quizId, Long studentId);
 }

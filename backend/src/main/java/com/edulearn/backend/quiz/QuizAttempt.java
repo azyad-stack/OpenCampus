@@ -18,6 +18,9 @@ public class QuizAttempt {
     @Column(nullable = false, updatable = false)
     private Long quizId;
 
+    @Column(updatable = false)
+    private Long studentId;
+
     @Column(nullable = false, updatable = false)
     private long quizVersion;
 
@@ -40,9 +43,10 @@ public class QuizAttempt {
         // JPA requires a no-argument constructor.
     }
 
-    QuizAttempt(Quiz quiz, int earnedPoints, int possiblePoints) {
+    QuizAttempt(Quiz quiz, int earnedPoints, int possiblePoints, Long studentId) {
         id = UUID.randomUUID();
         quizId = quiz.id();
+        this.studentId = studentId;
         quizVersion = quiz.version();
         quizTitle = quiz.title();
         this.earnedPoints = earnedPoints;

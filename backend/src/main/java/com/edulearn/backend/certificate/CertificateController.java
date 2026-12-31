@@ -1,8 +1,7 @@
 package com.edulearn.backend.certificate;
 
-import com.edulearn.backend.certificate.CertificateDtos.CertificateRequest;
+import com.edulearn.backend.account.Accounts;
 import com.edulearn.backend.certificate.CertificateDtos.CertificateResponse;
-import jakarta.validation.Valid;
 import java.io.IOException;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
@@ -10,15 +9,16 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @RestController
+@PreAuthorize("isAuthenticated()")
 @RequestMapping(CertificateController.PATH)
 class CertificateController {
 
@@ -27,10 +27,12 @@ class CertificateController {
 
     private final CertificateService service;
     private final CertificatePdf pdf;
+    private final Accounts accounts;
 
-    CertificateController(CertificateService service, CertificatePdf pdf) {
+    CertificateController(CertificateService service, CertificatePdf pdf, Accounts accounts) {
         this.service = service;
         this.pdf = pdf;
+        this.accounts = accounts;
     }
 
     @PostMapping
@@ -38,9 +40,8 @@ class CertificateController {
                                                @PathVariable("chapterId") Long chapterId,
                                                @PathVariable("lessonId") Long lessonId,
                                                @PathVariable("quizId") Long quizId,
-                                               @PathVariable("attemptId") UUID attemptId,
-                                               @Valid @RequestBody CertificateRequest request) {
-        var issuance = service.issue(courseId, chapterId, lessonId, quizId, attemptId, request.studentName());
+                                               @PathVariable("attemptId") UUID attemptId) {
+        var issuance = service.issue(courseId, chapterId, lessonId, quizId, attemptId, accounts.requireCurrent());
         if (!issuance.created()) {
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(issuance.certificate());
         }
@@ -56,7 +57,7 @@ class CertificateController {
                                                @PathVariable("quizId") Long quizId,
                                                @PathVariable("attemptId") UUID attemptId) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(service.find(courseId, chapterId, lessonId, quizId, attemptId));
+                .body(service.find(courseId, chapterId, lessonId, quizId, attemptId, accounts.requireCurrent().id()));
     }
 
     @GetMapping(value = "/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
@@ -65,7 +66,7 @@ class CertificateController {
                                     @PathVariable("lessonId") Long lessonId,
                                     @PathVariable("quizId") Long quizId,
                                     @PathVariable("attemptId") UUID attemptId) throws IOException {
-        var certificate = service.find(courseId, chapterId, lessonId, quizId, attemptId);
+        var certificate = service.find(courseId, chapterId, lessonId, quizId, attemptId, accounts.requireCurrent().id());
         byte[] content = pdf.render(certificate);
         var disposition = ContentDisposition.attachment().filename("opencampus-" + certificate.id() + ".pdf").build();
         return ResponseEntity.ok()

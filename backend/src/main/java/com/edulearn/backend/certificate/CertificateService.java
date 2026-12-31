@@ -1,5 +1,6 @@
 package com.edulearn.backend.certificate;
 
+import com.edulearn.backend.account.Account;
 import com.edulearn.backend.certificate.CertificateDtos.CertificateResponse;
 import com.edulearn.backend.course.CourseRepository;
 import com.edulearn.backend.quiz.QuizService;
@@ -24,31 +25,23 @@ class CertificateService {
     }
 
     @Transactional
-    Issuance issue(Long courseId, Long chapterId, Long lessonId, Long quizId, UUID attemptId, String requestedName) {
-        var attempt = quizzes.lockPassedAttempt(courseId, chapterId, lessonId, quizId, attemptId);
-        String studentName = requestedName.strip();
+    Issuance issue(Long courseId, Long chapterId, Long lessonId, Long quizId, UUID attemptId, Account student) {
+        var attempt = quizzes.lockPassedAttempt(courseId, chapterId, lessonId, quizId, attemptId, student.id());
         return certificates.findByAttemptId(attemptId)
-                .map(certificate -> reuse(certificate, studentName))
+                .map(certificate -> new Issuance(certificate.response(), false))
                 .orElseGet(() -> {
                     String courseTitle = courses.findById(courseId)
                             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"))
                             .getTitle();
-                    QuizCertificate certificate = certificates.save(new QuizCertificate(attempt, studentName, courseTitle));
+                    QuizCertificate certificate = certificates.save(new QuizCertificate(attempt, student.name(), courseTitle));
                     return new Issuance(certificate.response(), true);
                 });
     }
 
-    CertificateResponse find(Long courseId, Long chapterId, Long lessonId, Long quizId, UUID attemptId) {
-        quizzes.findAttempt(courseId, chapterId, lessonId, quizId, attemptId);
+    CertificateResponse find(Long courseId, Long chapterId, Long lessonId, Long quizId, UUID attemptId, Long studentId) {
+        quizzes.findAttempt(courseId, chapterId, lessonId, quizId, attemptId, studentId);
         return certificates.findByAttemptId(attemptId).map(QuizCertificate::response)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Certificate not found"));
-    }
-
-    private Issuance reuse(QuizCertificate certificate, String studentName) {
-        if (!certificate.studentName().equals(studentName)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This attempt already has a certificate under another name");
-        }
-        return new Issuance(certificate.response(), false);
     }
 
     record Issuance(CertificateResponse certificate, boolean created) {
