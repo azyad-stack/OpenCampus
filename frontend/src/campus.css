@@ -303,6 +303,11 @@
 .campus-lesson-link[aria-current] { background: var(--surface); border-color: var(--campus-rule); }
 .campus-lesson-link span { min-width: 1.25rem; flex: none; color: var(--muted); font: 400 .8125rem / 1.4 var(--campus-mono); font-variant-numeric: tabular-nums; }
 .campus-lesson-link[aria-current] span { color: var(--primary); }
+.campus-progress { margin-top: 1.25rem; }
+.campus-progress progress { display: block; width: min(100%, 22rem); height: .75rem; margin: .4rem 0; accent-color: var(--primary); }
+.campus-progress small, .campus-lesson-link small { color: var(--muted); }
+.campus-study-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--campus-rule); }
+.campus-study-actions input { width: auto; accent-color: var(--primary); }
 .campus-lesson .campus-label { margin-bottom: .5rem; font-variant-numeric: tabular-nums; }
 .campus-lesson h2 { margin: 0 0 1rem; font-size: clamp(1.625rem, 3.4vw, 2.75rem); font-weight: 620; line-height: 1.14; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .campus-lesson .lesson-content { max-width: 68ch; margin: 0; line-height: 1.75; }

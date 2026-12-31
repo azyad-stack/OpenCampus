@@ -15,9 +15,9 @@ git clone --branch feature/full-app https://github.com/azyad-stack/OpenCampus.gi
 Set-Location OpenCampus
 ```
 
-Run the Docker commands from this root directory. Open a second terminal in the same checkout to start the frontend. You'll need access to a Supabase development project or credentials shared privately by the team.
+Run the Docker commands from this root directory. Compose starts the API and the built frontend together. You'll need access to a Supabase development project or credentials shared privately by the team.
 
-## Run the backend with Docker
+## Run OpenCampus with Docker
 
 Use Docker with Linux containers and Docker Compose 2.30 or newer. In a fresh checkout, copy the template from the repository root and fill in `backend/.env`.
 
@@ -50,6 +50,10 @@ docker compose ps
 (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8080/api/courses).StatusCode
 ```
 
+Open [OpenCampus](http://127.0.0.1:3000/) once both services start. Set `OPENCAMPUS_WEB_PORT` before startup to use another frontend port. Nginx forwards `/api/` to the backend inside Compose.
+
+In the course reader, **Leçon terminée** updates your checklist. Reopening a course resumes the last lesson unless the link specifies a valid lesson. Progress stays in this browser per account and course. Guests share a browser checklist. These marks do not affect grading or certificate eligibility.
+
 Expect `UP` for health and `200` for the course list. Flyway applies the schema migrations and publishes the three foundation courses in the configured Supabase database. Docker exposes the API on localhost by default.
 
 If port 8080 is occupied, set `$env:OPENCAMPUS_HOST_PORT = '18080'` before starting Compose and use port 18080 in the checks. Use `docker compose config --quiet` to validate the Compose file without printing credential values.
@@ -58,9 +62,11 @@ If port 8080 is occupied, set `$env:OPENCAMPUS_HOST_PORT = '18080'` before start
 docker compose down
 ```
 
-This stops the local container. Supabase continues to host the database and uploaded files.
+This stops both local containers. Supabase continues to host the database and uploaded files.
 
-## Run the frontend
+## Optional frontend development with Vite
+
+To free port 3000 for Vite, run `docker compose stop frontend` or start only the API with `docker compose up --build --wait backend`.
 
 Use Node.js 25 and npm. Open a second PowerShell terminal in the repository root and run the following commands.
 

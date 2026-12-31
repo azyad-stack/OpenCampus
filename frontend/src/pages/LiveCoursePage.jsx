@@ -5,6 +5,8 @@ import { getLessonExtras, getPublishedCourse } from '../api/liveCourses';
 import LiveQuizPanel from '../components/LiveQuizPanel';
 import CourseSyllabus from '../components/CourseSyllabus';
 import LessonContent from '../components/LessonContent';
+import { useLiveAccount } from '../context/LiveAccountContext';
+import { readProgress, saveProgress, toggleLesson } from '../courseProgress';
 
 export default function LiveCoursePage() {
   const { id } = useParams();
@@ -14,7 +16,7 @@ export default function LiveCoursePage() {
 function Course({ id }) {
   const [course, setCourse] = useState(null);
   const [error, setError] = useState('');
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { user, loading } = useLiveAccount();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -31,11 +33,31 @@ function Course({ id }) {
   if (error) return <main className="campus-shell campus-detail"><p role="alert">{error}</p><Link className="campus-text-action" to="/catalogue">Retour aux cours publiés</Link></main>;
   if (!course) return <main className="campus-shell campus-detail"><p role="status">Chargement du cours…</p></main>;
 
-  const lessonId = searchParams.get('lecon');
+  if (loading) return <main role="status">Chargement de la progression…</main>;
+  const storageKey = `opencampus:progress:${user?.id ?? 'guest'}:${course.id}`;
+  return <Reader key={storageKey} course={course} storageKey={storageKey} />;
+}
+
+function Reader({ course, storageKey }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const lessons = course.chapters.flatMap(item => item.lessons);
+  const [initial] = useState(() => readProgress(storageKey, lessons));
+  const [completed, setCompleted] = useState(initial.completed);
+  const [saved, setSaved] = useState(true);
+  const requested = searchParams.get('lecon');
+  const lessonId = lessons.some(item => String(item.id) === requested) ? requested : initial.last;
+  useEffect(() => {
+    if (!lessonId) return;
+    const success = saveProgress(storageKey, lessonId, completed);
+    // Storage availability is known only after writing to the browser.
+    // oxlint-disable-next-line react/set-state-in-effect
+    setSaved(success);
+  }, [storageKey, lessonId, completed]);
   const chapter = course.chapters.find((item) => item.lessons.some((lesson) => String(lesson.id) === lessonId))
     ?? course.chapters.find((item) => item.lessons.length > 0);
   const lesson = chapter?.lessons.find((item) => String(item.id) === lessonId) ?? chapter?.lessons[0];
-  const lessons = course.chapters.flatMap((item) => item.lessons);
+  const position = lessons.indexOf(lesson);
+  const next = lessons[position + 1];
 
   return (
     <main className="campus-shell campus-detail">
@@ -44,6 +66,12 @@ function Course({ id }) {
         <div>
           <h1>{course.title}</h1>
           <p>{course.description}</p>
+          {lesson && <div className="campus-progress">
+            <label aria-live="polite">Leçons terminées · {completed.length} / {lessons.length}
+              <progress value={completed.length} max={lessons.length} />
+            </label>
+            <small>{saved ? 'Progression sur ce navigateur' : 'Enregistrement indisponible sur ce navigateur'}</small>
+          </div>}
         </div>
       </header>
       <div className="campus-reader">
@@ -56,7 +84,8 @@ function Course({ id }) {
                   <li key={item.id}>
                     <button type="button" aria-current={lesson?.id === item.id ? 'step' : undefined}
                       className="campus-lesson-link" onClick={() => setSearchParams({ lecon: item.id })}>
-                      <span aria-hidden="true">{index + 1}</span>{item.title}
+                      <span aria-hidden="true">{completed.includes(String(item.id)) ? '✓' : index + 1}</span>
+                      {item.title}{completed.includes(String(item.id)) && <small>Terminée</small>}
                     </button>
                   </li>
                 ))}
@@ -65,8 +94,16 @@ function Course({ id }) {
           ))}
         </CourseSyllabus>
         {lesson ? (
-          <Lesson key={lesson.id} courseId={course.id}
-            chapterId={chapter.id} lesson={lesson} index={lessons.indexOf(lesson) + 1} total={lessons.length} />
+          <div className="stack">
+            <Lesson key={lesson.id} courseId={course.id}
+              chapterId={chapter.id} lesson={lesson} index={position + 1} total={lessons.length} />
+            <div className="campus-study-actions">
+              <label><input type="checkbox" checked={completed.includes(lessonId)}
+                onChange={() => setCompleted(previous => toggleLesson(previous, lessonId))} /> Leçon terminée</label>
+              {next && <button className="campus-button" type="button"
+                onClick={() => setSearchParams({ lecon: next.id })}>Leçon suivante →</button>}
+            </div>
+          </div>
         ) : <p className="campus-notice">Aucune leçon disponible dans ce cours.</p>}
       </div>
     </main>

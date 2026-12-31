@@ -1,6 +1,14 @@
 name: opencampus
 
 services:
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${OPENCAMPUS_WEB_PORT:-3000}:80"
+
   backend:
     build: ./backend
     env_file:
