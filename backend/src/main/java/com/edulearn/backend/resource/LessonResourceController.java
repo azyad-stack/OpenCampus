@@ -4,11 +4,14 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
+@PreAuthorize("@courseAccess.canRead(#courseId)")
 @RequestMapping("/api/courses/{courseId}/chapters/{chapterId}/lessons/{lessonId}/resources")
 class LessonResourceController {
 
@@ -36,6 +40,7 @@ class LessonResourceController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("@courseAccess.canEdit(#courseId)")
     ResponseEntity<ResourceResponse> upload(@PathVariable("courseId") Long courseId,
                                             @PathVariable("chapterId") Long chapterId,
                                             @PathVariable("lessonId") Long lessonId,
@@ -71,11 +76,27 @@ class LessonResourceController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@courseAccess.canEdit(#courseId)")
     ResponseEntity<Void> delete(@PathVariable("courseId") Long courseId,
                                 @PathVariable("chapterId") Long chapterId,
                                 @PathVariable("lessonId") Long lessonId,
                                 @PathVariable("id") UUID id) {
         service.delete(courseId, chapterId, lessonId, id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/playback")
+    ResponseEntity<Resource> playback(@PathVariable("courseId") Long courseId,
+                                      @PathVariable("chapterId") Long chapterId,
+                                      @PathVariable("lessonId") Long lessonId,
+                                      @PathVariable("id") UUID id) {
+        var file = service.playback(courseId, chapterId, lessonId, id);
+        return ResponseEntity.ok()
+                .contentType(file.type())
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "default-src 'none'; sandbox")
+                .cacheControl(CacheControl.noStore())
+                .body(new ByteArrayResource(file.bytes()));
     }
 }

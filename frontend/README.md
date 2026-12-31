@@ -1,16 +1,16 @@
-# React + Vite
+# OpenCampus frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The React app displays the live course catalog, Markdown lessons, captioned videos, graded quizzes, and PDF certificates. Instructors and administrators use the author workspace to publish courses. Administrators manage account roles.
 
-Currently, two official plugins are available:
+Start Spring Boot using the [project setup guide](../README.md). From this directory, run the following PowerShell commands with Node.js 25 installed.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
 
-## React Compiler
+Open [OpenCampus locally](http://127.0.0.1:3000/). Vite proxies `/api` to port `8080` by default. If your backend uses another port, set `OPENCAMPUS_BACKEND_URL` in `frontend/.env.local`. Keep Supabase credentials in `backend/.env`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- [Frontend guide](../docs/frontend.md) covers routes, account roles, authoring, video captions, the demo, builds, and smoke tests.
+- [Backend API reference](../docs/api.md) covers sessions, permissions and endpoint behavior.
+- [Team handover](../docs/handover.md) covers the Supabase tables, implemented features, and the remaining work.

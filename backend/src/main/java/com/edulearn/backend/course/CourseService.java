@@ -1,5 +1,6 @@
 package com.edulearn.backend.course;
 
+import com.edulearn.backend.account.Account;
 import com.edulearn.backend.course.CourseDtos.CourseResponse;
 import com.edulearn.backend.course.CourseDtos.CreateRequest;
 import com.edulearn.backend.course.CourseDtos.UpdateRequest;
@@ -20,11 +21,14 @@ public class CourseService {
         this.repository = repository;
     }
 
-    public List<CourseResponse> findAll() {
-        return repository.findAll(Sort.by("id").ascending())
-                .stream()
-                .map(CourseResponse::from)
-                .toList();
+    public List<CourseResponse> findPublished() {
+        return repository.findByStatusOrderByIdAsc(CourseStatus.PUBLISHED).stream().map(CourseResponse::from).toList();
+    }
+
+    public List<CourseResponse> findManaged(Account account) {
+        var courses = account.role() == Account.Role.ADMIN
+                ? repository.findAll(Sort.by("id")) : repository.findByOwnerIdOrderByIdAsc(account.id());
+        return courses.stream().map(CourseResponse::from).toList();
     }
 
     public CourseResponse findById(Long id) {
@@ -32,8 +36,8 @@ public class CourseService {
     }
 
     @Transactional
-    public CourseResponse create(CreateRequest request) {
-        Course course = new Course(request.title(), request.description());
+    public CourseResponse create(CreateRequest request, Long ownerId) {
+        Course course = new Course(request.title(), request.description(), ownerId);
         return CourseResponse.from(repository.save(course));
     }
 

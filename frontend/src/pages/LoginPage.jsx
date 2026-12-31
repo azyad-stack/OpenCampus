@@ -40,7 +40,7 @@ export default function LoginPage() {
   return (
     <div className="auth-container">
       <div className="card auth-card">
-        <h2>{isRegister ? 'Créer un compte EduLearn' : 'Connexion à EduLearn'}</h2>
+        <h2>{isRegister ? 'Créer un compte OpenCampus' : 'Connexion à OpenCampus'}</h2>
         {error && <div className="alert alert-error">{error}</div>}
 
         <form className="stack" onSubmit={handleSubmit}>

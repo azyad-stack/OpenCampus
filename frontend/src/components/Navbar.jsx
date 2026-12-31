@@ -16,7 +16,7 @@ export default function Navbar() {
     <header className="navbar">
       <div className="nav-brand">
         <BookOpen size={22} />
-        <Link to="/">EduLearn</Link>
+        <Link to="/">OpenCampus</Link>
         {USE_MOCK && <span className="badge badge-warn">DEMO</span>}
       </div>
 

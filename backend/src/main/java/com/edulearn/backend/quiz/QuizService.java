@@ -69,7 +69,7 @@ public class QuizService {
     }
 
     @Transactional
-    AttemptResponse grade(Long courseId, Long chapterId, Long lessonId, Long quizId, AttemptRequest request) {
+    AttemptResponse grade(Long courseId, Long chapterId, Long lessonId, Long quizId, AttemptRequest request, Long studentId) {
         requireLesson(courseId, chapterId, lessonId);
         Quiz quiz = quizzes.findForGradingByIdAndLessonId(quizId, lessonId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
@@ -103,22 +103,22 @@ public class QuizService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Question does not belong to this quiz");
         }
 
-        return AttemptResponse.from(attempts.save(new QuizAttempt(quiz, earnedPoints, possiblePoints)), quiz);
+        return AttemptResponse.from(attempts.save(new QuizAttempt(quiz, earnedPoints, possiblePoints, studentId)), quiz);
     }
 
-    public AttemptResponse findAttempt(Long courseId, Long chapterId, Long lessonId, Long quizId, UUID attemptId) {
+    public AttemptResponse findAttempt(Long courseId, Long chapterId, Long lessonId, Long quizId, UUID attemptId, Long studentId) {
         requireLesson(courseId, chapterId, lessonId);
         Quiz quiz = requireQuiz(lessonId, quizId);
-        return attempts.findByIdAndQuizId(attemptId, quizId)
+        return attempts.findByIdAndQuizIdAndStudentId(attemptId, quizId, studentId)
                 .map(attempt -> AttemptResponse.from(attempt, quiz))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Attempt not found"));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public AttemptResponse lockPassedAttempt(Long courseId, Long chapterId, Long lessonId, Long quizId, UUID attemptId) {
+    public AttemptResponse lockPassedAttempt(Long courseId, Long chapterId, Long lessonId, Long quizId, UUID attemptId, Long studentId) {
         requireLesson(courseId, chapterId, lessonId);
         Quiz quiz = requireQuiz(lessonId, quizId);
-        QuizAttempt attempt = attempts.findForCertificationByIdAndQuizId(attemptId, quizId)
+        QuizAttempt attempt = attempts.findForCertificationByIdAndQuizIdAndStudentId(attemptId, quizId, studentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Attempt not found"));
         if (!attempt.passed()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "The quiz attempt did not pass");

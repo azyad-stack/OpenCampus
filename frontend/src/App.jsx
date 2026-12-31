@@ -7,8 +7,12 @@ import CatalogPage from './pages/CatalogPage';
 import CoursePlayerPage from './pages/CoursePlayerPage';
 import InstructorPage from './pages/InstructorPage';
 import AdminPage from './pages/AdminPage';
+import { USE_MOCK } from './api/courseService';
+import LiveApp from './LiveApp';
 
 export default function App() {
+  if (!USE_MOCK) return <LiveApp />;
+
   return (
     <AuthProvider>
       <BrowserRouter>

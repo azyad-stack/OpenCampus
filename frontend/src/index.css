@@ -1,11 +1,11 @@
 :root {
-  --bg: #f4f6fb;
+  --bg: #fbfaf7;
   --surface: #ffffff;
-  --primary: #2563eb;
+  --primary: #78253a;
   --success: #16a34a;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
+  --text: #262321;
+  --muted: #625b54;
+  --border: #e2dbd3;
 }
 
 * { box-sizing: border-box; font-family: Inter, system-ui, sans-serif; }
@@ -28,6 +28,7 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 
 .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; margin-top: 1rem; }
 .course-card { display: flex; flex-direction: column; gap: 0.5rem; }
+.lesson-content { white-space: pre-wrap; overflow-wrap: anywhere; }
 .player-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 1.2rem; margin-top: 1rem; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
 .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
